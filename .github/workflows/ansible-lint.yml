@@ -25,10 +25,11 @@ jobs:
           uv venv --clear
           uv pip install "ansible-core~=2.22" "ansible-lint~=26.11.0"
 
-      # Step 4: Install libvirt-provision role using ansible-galaxy
+      # Step 4: Install ansible-galaxy requirements
       - name: Install libvirt-provision role
         run: |
           uv run ansible-galaxy role install git+https://github.com/metno/ansible-role-libvirt-provision,,libvirt-provision
+          uv run ansible-galaxy collection install community.general
 
       # Step 5: Run ansible-lint
       - name: Run ansible-lint
