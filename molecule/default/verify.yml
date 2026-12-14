@@ -22,14 +22,14 @@
         chrony_path: /etc/
         chrony_service: chronyd.service
         ntp_service: ntpd
-      when: ansible_os_family | lower == "redhat"
+      when: ansible_facts['os_family'] | lower == "redhat"
 
     - name: Chrony variables for ubuntu
       ansible.builtin.set_fact:
         chrony_path: /etc/chrony/
         chrony_service: chrony
         ntp_service: ntp
-      when: ansible_os_family | lower == "debian"
+      when: ansible_facts['os_family'] | lower == "debian"
 
     - name: Check if the file exists
       ansible.builtin.stat:

@@ -2,7 +2,71 @@
 - name: Prepare
   hosts: vms
   gather_facts: false
+  pre_tasks:
+    - name: Gather system info
+      ansible.builtin.raw: uname
+      register: raw_uname
+      changed_when: false
+      failed_when: false
+
+    - name: Bootstrap Python >= 3.9 for Ansible
+      ansible.builtin.raw: |
+        set -e
+        check_py() {
+          for py in python3 python3.13 python3.12 python3.11 python3.10 python3.9; do
+            if command -v "$py" >/dev/null 2>&1; then
+              if "$py" -c 'import sys; exit(0 if sys.version_info >= (3, 9) else 1)' 2>/dev/null; then
+                command -v "$py"
+                return 0
+              fi
+            fi
+          done
+          return 1
+        }
+
+        if ! PY_BIN=$(check_py); then
+          if [ -e /usr/bin/dnf ]; then
+            dnf install -y python39 || dnf install -y python3
+          elif [ -e /usr/bin/yum ]; then
+            yum install -y python39 || yum install -y python3
+          elif [ -e /usr/bin/apt-get ]; then
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update && apt-get install -y --no-install-recommends python3
+          else
+            echo "Warning: Python >= 3.9 not bootstrapped due to unknown platform." >&2
+            exit 1
+          fi
+          PY_BIN=$(check_py)
+        fi
+
+        # Ensure default 'python3' resolves to the >= 3.9 binary for converge.yml
+        if [ "$(command -v python3 || true)" != "$PY_BIN" ]; then
+          mkdir -p /usr/local/bin
+          ln -sf "$PY_BIN" /usr/local/bin/python3
+        fi
+      become: true
+      changed_when: false
+      when: raw_uname.rc == 0 and raw_uname.stdout | trim == "Linux"
+
   tasks:
+    - name: Gather minimal facts after Python bootstrap
+      ansible.builtin.setup:
+        gather_subset:
+          - "!all"
+          - "!min"
+          - distribution
+          - kernel
+
     - name: Set hostnames
       ansible.builtin.hostname:
-        name: "{{ inventory_hostname }}.molecule"
+        name: "{{ inventory_hostname }}.molecule.met.no"
+      when: inventory_hostname in groups['vms']
+
+    - name: Install kernel-modules-extra matching booted kernel on EL10+
+      ansible.builtin.dnf:
+        name: "kernel-modules-extra-{{ ansible_facts['kernel'] }}"
+        state: present
+      become: true
+      when:
+        - ansible_facts['os_family'] == "RedHat"
+        - ansible_facts['distribution_major_version'] | int >= 10
