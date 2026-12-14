@@ -19,15 +19,15 @@ all:
         os_variant: ubuntu22.04
         boot: none
       alma8:
-        url: https://almalinux.uib.no/8/cloud/x86_64/images/AlmaLinux-8-GenericCloud-latest.x86_64.qcow2
+        url: https://ftp.lysator.liu.se/pub/almalinux/8/cloud/x86_64/images/AlmaLinux-8-GenericCloud-latest.x86_64.qcow2
         os_variant: almalinux8
         boot: none
       alma9:
-        url: https://almalinux.uib.no/9/cloud/x86_64/images/AlmaLinux-9-GenericCloud-latest.x86_64.qcow2
+        url: https://ftp.lysator.liu.se/pub/almalinux/9/cloud/x86_64/images/AlmaLinux-9-GenericCloud-latest.x86_64.qcow2
         os_variant: almalinux9
         boot: menu=on
       alma10:
-        url: https://almalinux.uib.no/10/cloud/x86_64_v2/images/AlmaLinux-10-GenericCloud-latest.x86_64_v2.qcow2
+        url: https://ftp.lysator.liu.se/pub/almalinux/10/cloud/x86_64_v2/images/AlmaLinux-10-GenericCloud-latest.x86_64_v2.qcow2
         os_variant: almalinux10
         boot: menu=on
 

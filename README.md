@@ -12,6 +12,7 @@ Not able to set time in rhel8 due to bug in rhel8
 Version
 -------
 
+* `5.0.1` --- Added support for Ansible 2.22
 * `5.0.0` --- Added support for Resolute Raccoon and remove Focal
 * `4.1.1` --- Updated molecule test setup
 * `4.1.0` --- Add support for RHEL10. The role now supports os_family = redhat
