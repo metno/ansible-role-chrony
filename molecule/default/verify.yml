@@ -63,7 +63,7 @@
       ansible.builtin.service:
         name: "{{ chrony_service }}"
         state: started
-        enabled: yes
+        enabled: true
       register: chrony_service_status
       changed_when: false
       failed_when: false
